@@ -1,3 +1,4 @@
+using FinanceHelper.Application.Usecases.Savings.Queries;
 using FinanceHelper.Domain.Objects.Accounts;
 
 namespace FinanceHelper.Web.Models.Saving
@@ -5,6 +6,7 @@ namespace FinanceHelper.Web.Models.Saving
     public class SavingsModel
     {
         public List<SavingAccountProgressionModel> Savings { get; set; } = new();
+        public MonthlySavingsContributionData? MonthlyContributionData { get; set; } = new();
         public decimal TotalBalance { get; set; }
         public decimal TotalWithInterest { get; set; }
         public decimal TotalInterestEarned { get; set; }

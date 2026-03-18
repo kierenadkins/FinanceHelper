@@ -4,6 +4,7 @@ using MediatR;
 using FinanceHelper.Application.Usecases.Finance;
 using FinanceHelper.Application.Usecases.Category.Command;
 using FinanceHelper.Application.Usecases.Savings.Command;
+using FinanceHelper.Application.Usecases.Savings.Queries;
 using FinanceHelper.Web.Models.Saving;
 using FinanceHelper.Domain.Objects.Accounts;
 
@@ -20,12 +21,14 @@ namespace FinanceHelper.Web.Controllers
             _mediator = mediator;
         }
 
-        // GET: /Savings
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(int? taxYear)
         {
             var model = new SavingsModel();
 
             var list = await _mediator.Send(new GetSavingAccountDashboard());
+            
+            var contributionData = await _mediator.Send(new GetMonthlySavingsContribution { TaxYear = taxYear });
+            model.MonthlyContributionData = contributionData;
 
             if (list == null || list.Count == 0)
             {
@@ -83,20 +86,17 @@ namespace FinanceHelper.Web.Controllers
             };
         }
 
-        // GET: SavingsController/Details/5
         public ActionResult Details(int id)
         {
             return View();
         }
 
-        // GET: SavingsController/Create
         public IActionResult Create()
         {
             var model = new AddSavingAccountModel();
             return View(model);
         }
 
-        // POST: SavingsController/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(AddSavingAccountModel model)
@@ -134,7 +134,6 @@ namespace FinanceHelper.Web.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // GET: SavingsController/Edit/5
         public async Task<IActionResult> Edit(int id)
         {
             var account = await _mediator.Send(new GetSavingAccount { Id = id });
@@ -145,7 +144,6 @@ namespace FinanceHelper.Web.Controllers
             return View(model);
         }
 
-        // POST: SavingsController/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(UpdateSavingAccount model)
@@ -167,7 +165,6 @@ namespace FinanceHelper.Web.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // GET: SavingsController/Delete/5
         public async Task<IActionResult> Delete(int id)
         {
             var account = await _mediator.Send(new GetSavingAccount { Id = id });
@@ -178,7 +175,6 @@ namespace FinanceHelper.Web.Controllers
             return View(model);
         }
 
-        // POST: SavingsController/Delete/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id, IFormCollection collection)
@@ -209,7 +205,6 @@ namespace FinanceHelper.Web.Controllers
         [HttpPost]
         public async Task<JsonResult> AddTransaction(AddSavingTransaction model)
         {
-            // Allow negative amounts (withdrawals) - just check it's not zero
             if (model.Amount == 0)
             {
                 return Json(new { success = false, message = "Transaction amount cannot be zero" });

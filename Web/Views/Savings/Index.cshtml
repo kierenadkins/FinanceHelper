@@ -20,6 +20,8 @@
 
     @if (Model?.Savings != null && Model.Savings.Any())
     {
+        @await Html.PartialAsync("_MonthlySavingsTracking", Model.MonthlyContributionData)
+
         <!-- Summary KPI Cards -->
         <div class="row g-3 mb-5">
             <div class="col-md-3">

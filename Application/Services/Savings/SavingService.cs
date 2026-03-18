@@ -42,28 +42,23 @@ public class SavingAccountService(
 
         var cacheKey = CacheKeys.SavingByUserId(userId);
 
-        // Always clear cache first to ensure fresh data
         _cache.Remove(cacheKey);
 
-        // Fetch fresh data from database
         var saving = await ctx.Set<SavingAccount>()
             .Where(x => x.UserId == userId && !x.Deleted)
             .Include(x => x.Transactions)
             .ToListAsync();
 
-        // Apply interest if needed
         foreach (var account in saving)
         {
             interestCalculationService.ApplyInterestIfDue(account);
         }
         
-        // Save interest changes if any
         if (saving.Any(a => a.Transactions.Any(t => t.Type == TransactionType.Interest && t.TransactionDate >= DateTime.UtcNow.AddMinutes(-1))))
         {
             await ctx.SaveChangesAsync();
         }
 
-        // Set fresh cache
         if (saving.Count > 0)
         {
             _cache.Set(saving, cacheKey, SavingAccountCacheDurationSeconds);
